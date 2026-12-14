@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Permisos mínimos de la ventana principal. No se concede acceso a ficheros, shell ni HTTP desde JavaScript: toda la red pasa por los comandos de main.rs.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

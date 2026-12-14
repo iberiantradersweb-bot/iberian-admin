@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iberian Traders · Admin</title>
+<meta name="color-scheme" content="dark">
+<!-- Mismas fuentes que la web. Si no hay internet, se usan las del sistema (Segoe UI). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ Pantalla de conexión (pide el token al abrir) ============ -->
+<main id="lock" class="lock">
+  <form id="lockForm" class="lock-card" autocomplete="off" spellcheck="false">
+    <img src="logo.png" alt="" class="lock-logo" width="76" height="76">
+    <h1>Iberian Admin</h1>
+    <p class="muted">Panel privado. Conecta por Tailscale e introduce tu token de administrador.</p>
+    <label for="srv">Servidor</label>
+    <input id="srv" type="text" inputmode="url" placeholder="https://mi-vps.tu-red.ts.net:8443" autocapitalize="off">
+    <label for="tok">Token de administrador</label>
+    <input id="tok" type="password" placeholder="Pégalo aquí" autocomplete="off">
+    <p id="lockErr" class="err" role="alert"></p>
+    <button class="btn" id="lockGo" type="submit">Conectar</button>
+    <p class="tiny muted">El token solo se guarda en la memoria de la app mientras está abierta. Al cerrarla, desaparece.</p>
+  </form>
+</main>
+
+<!-- ============ Aplicación ============ -->
+<div id="app" class="app hidden">
+  <aside class="side">
+    <div class="brand"><img src="logo.png" alt="" width="34" height="34"><div><b>Iberian</b><span>Admin</span></div></div>
+    <nav id="nav" aria-label="Secciones">
+      <button type="button" data-view="monitor"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Monitor de accesos</span></button>
+      <button type="button" data-view="sessions"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.8c2 .7 3.5 2.4 3.5 5.2"/></svg><span>Sesiones activas</span></button>
+      <button type="button" data-view="users"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="11" r="2.2"/><path d="M5.5 16.5c.6-1.6 1.9-2.4 3.5-2.4s2.9.8 3.5 2.4M15 10h3.5M15 13.5h3.5"/></svg><span>Gestión de usuarios</span></button>
+      <button type="button" data-view="status"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Estado y visitas</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="conn"><i id="connDot"></i><div><b id="connHost">—</b><span id="connInfo">conectando…</span></div></div>
+      <button class="ghost" id="btnLock" type="button">Cerrar conexión</button>
+    </div>
+  </aside>
+  <section class="main">
+    <div id="view" class="view" tabindex="-1"></div>
+  </section>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toasts" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

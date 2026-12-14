@@ -1,0 +1,21 @@
+[package]
+name = "iberian-admin"
+version = "1.0.0"
+description = "Panel de administración privado de Iberian Traders"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde_json = "1"
+# reqwest con rustls: no depende de OpenSSL (en Windows no hace falta instalar nada más)
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+
+[profile.release]
+panic = "abort"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
