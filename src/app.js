@@ -404,6 +404,47 @@
     return every(load, 10000);
   };
 
+  // ===== Aviso web (banner) =====
+  views.aviso = el => {
+    setHTML(el, h`<div class="vh"><div><h2>Aviso web</h2><p>Un banner que verán todos los visitantes arriba de la web, durante el tiempo que elijas.</p></div></div>
+      <div class="card"><div id="avNow" class="empty">Cargando…</div></div>
+      <div class="card" style="margin-top:14px"><h3 style="margin:0 0 12px">Publicar aviso</h3>
+        <label for="avTxt">Texto del aviso <span class="muted tiny" id="avCnt">0/280</span></label>
+        <textarea id="avTxt" rows="3" maxlength="280" placeholder="Ej.: Mantenimiento esta noche a las 22:00. La web puede no estar disponible unos minutos."></textarea>
+        <div class="fgrid" style="margin-top:10px"><div><label for="avN">Se mostrará durante</label>
+          <div class="pwrow"><input id="avN" type="number" min="1" max="43200" value="2" inputmode="numeric" style="max-width:110px">
+            <select id="avU"><option value="1">minutos</option><option value="60" selected>horas</option><option value="1440">días</option></select></div></div></div>
+        <div class="pwrow" style="margin-top:14px"><button class="btn" id="avGo" type="button">Publicar</button><button class="ghost" id="avPrev" type="button">Vista previa</button></div>
+        <div class="tiny muted" id="avErr" style="margin-top:8px;color:var(--loss)"></div></div>`);
+    const fmt = ts => new Date(ts * 1000).toLocaleString('es-ES', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const left = s => { const m = Math.max(0, Math.round(s / 60)); return m >= 1440 ? Math.floor(m / 1440) + ' d ' + Math.floor(m % 1440 / 60) + ' h' : m >= 60 ? Math.floor(m / 60) + ' h ' + (m % 60) + ' min' : m + ' min'; };
+    async function load() {
+      const a = await api('GET', '/api/admin/aviso');
+      setHTML($('#avNow', el), a.active
+        ? h`<div style="text-align:left"><div class="tiny muted">AVISO ACTIVO</div><p style="margin:6px 0 10px;font-size:1.02rem">${a.text}</p>
+            <div class="tiny muted">Publicado ${fmt(a.created_at)} · caduca ${fmt(a.expires_at)} (quedan ${left(a.expires_at - a.now)})</div>
+            <div style="margin-top:12px"><button class="danger sm" id="avDel" type="button">Retirar ahora</button></div></div>`
+        : h`<span class="muted">No hay ningún aviso publicado.</span>`);
+      const d = $('#avDel', el); if (d) d.onclick = async () => {
+        if (!(await confirmBox('Retirar aviso', 'El banner desaparecerá de la web (los visitantes lo pierden en menos de un minuto).', 'Retirar', true))) return;
+        try { await api('DELETE', '/api/admin/aviso'); toast('Aviso retirado', 'ok'); await load(); } catch (e) { fail(e); }
+      };
+    }
+    const txt = $('#avTxt', el), cnt = $('#avCnt', el);
+    txt.oninput = () => { cnt.textContent = txt.value.length + '/280'; };
+    $('#avPrev', el).onclick = () => modal({ title: 'Así se verá', body: h`<div style="background:linear-gradient(135deg,#38D6FF,#5B8CFF);color:#04101c;font-weight:600;padding:12px 16px;border-radius:10px;text-align:center">${txt.value.trim() || '(escribe un texto)'}</div>` });
+    $('#avGo', el).onclick = async () => {
+      const err = $('#avErr', el); err.textContent = '';
+      const mins = Math.round(+$('#avN', el).value * +$('#avU', el).value);
+      if (!txt.value.trim()) { err.textContent = 'Escribe el texto del aviso.'; return; }
+      if (!(mins >= 1)) { err.textContent = 'Indica cuánto tiempo se mostrará.'; return; }
+      try { await api('PUT', '/api/admin/aviso', { text: txt.value, minutes: mins }); toast('Aviso publicado', 'ok'); txt.value = ''; cnt.textContent = '0/280'; await load(); }
+      catch (e) { err.textContent = e.message; }
+    };
+    load().catch(fail);
+    return () => { };
+  };
+
   // ---------------------------------------------------------------- navegación (sin recargar la app)
   let cleanup = null, current = null;
   function go(name) {
