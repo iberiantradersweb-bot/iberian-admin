@@ -144,3 +144,4 @@ td.acts{white-space:nowrap;text-align:right}td.acts .ghost,td.acts .danger,td.ac
 #nu .err{margin:8px 0 0}
 
 textarea{resize:vertical;min-height:84px;line-height:1.45}
+.dur{display:flex;gap:8px;align-items:center}.dur input{width:120px;flex:none}.dur select{width:auto;min-width:140px;flex:none}

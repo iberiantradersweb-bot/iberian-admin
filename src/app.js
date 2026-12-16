@@ -412,7 +412,7 @@
         <label for="avTxt">Texto del aviso <span class="muted tiny" id="avCnt">0/280</span></label>
         <textarea id="avTxt" rows="3" maxlength="280" placeholder="Ej.: Mantenimiento esta noche a las 22:00. La web puede no estar disponible unos minutos."></textarea>
         <div class="fgrid" style="margin-top:10px"><div><label for="avN">Se mostrará durante</label>
-          <div class="pwrow"><input id="avN" type="number" min="1" max="43200" value="2" inputmode="numeric" style="max-width:110px">
+          <div class="dur"><input id="avN" type="number" min="1" max="43200" value="2" inputmode="numeric">
             <select id="avU"><option value="1">minutos</option><option value="60" selected>horas</option><option value="1440">días</option></select></div></div></div>
         <div class="pwrow" style="margin-top:14px"><button class="btn" id="avGo" type="button">Publicar</button><button class="ghost" id="avPrev" type="button">Vista previa</button></div>
         <div class="tiny muted" id="avErr" style="margin-top:8px;color:var(--loss)"></div></div>`);
