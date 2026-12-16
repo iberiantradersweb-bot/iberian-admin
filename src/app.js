@@ -307,7 +307,8 @@
           <td class="tiny">${u.last_login_at ? h`${fmtTime(u.last_login_at)}<div class="mono muted">${u.last_login_ip || ''}</div>` : h`<span class="muted">nunca</span>`}</td>
           <td class="acts"><button class="ghost sm" type="button" data-act="edit" data-id="${u.id}">Editar</button>
             <button class="ghost sm" type="button" data-act="pw" data-id="${u.id}">Clave</button>
-            <button class="${u.active ? 'danger' : 'btn'} sm" type="button" data-act="toggle" data-id="${u.id}">${u.active ? 'Desactivar' : 'Activar'}</button></td></tr>`;
+            <button class="${u.active ? 'danger' : 'btn'} sm" type="button" data-act="toggle" data-id="${u.id}">${u.active ? 'Desactivar' : 'Activar'}</button>
+            <button class="danger sm" type="button" data-act="del" data-id="${u.id}" title="Eliminar usuario">Eliminar</button></td></tr>`;
       }));
     }
     $('#nuG', el).onclick = () => { const p = $('#nuP', el); p.type = 'text'; p.value = genPass(); };
@@ -335,6 +336,16 @@
           actions: [{ label: 'Cancelar', cls: 'ghost' }, { label: 'Guardar', cls: 'btn', onClick: async md => {
             await api('PATCH', `/api/admin/users/${u.id}`, { license: $('#eL', md).value, license_expires: $('#eX', md).value || null, permissions: readPerms($('#eP', md)) });
             toast('Cambios guardados', 'ok'); await load();
+          } }] });
+      } else if (b.dataset.act === 'del') {
+        modal({ title: 'Eliminar «' + u.email + '»', body: h`<p>Se borrará la cuenta de forma <b>definitiva</b>: se cerrarán sus sesiones, se pararán sus bots y se eliminarán sus claves de broker guardadas y su histórico de saldo.</p>
+            <p class="tiny muted">Si solo quieres que no pueda entrar, usa «Desactivar», que se puede deshacer.</p>
+            <label for="dC">Para confirmar, escribe su correo</label><input id="dC" type="text" autocomplete="off" spellcheck="false" placeholder="${u.email}">`,
+          actions: [{ label: 'Cancelar', cls: 'ghost' }, { label: 'Eliminar', cls: 'danger', onClick: async md => {
+            const c = $('#dC', md).value.trim();
+            if (c.toLowerCase() !== u.email.toLowerCase()) throw new Error('El correo no coincide.');
+            await api('POST', `/api/admin/users/${u.id}/delete`, { confirm: c });
+            toast('Usuario eliminado', 'ok'); await load();
           } }] });
       } else if (b.dataset.act === 'pw') {
         modal({ title: 'Cambiar contraseña de «' + u.email + '»', body: h`<label for="pN">Nueva contraseña (mín. 10)</label>
